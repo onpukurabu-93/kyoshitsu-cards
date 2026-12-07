@@ -10,7 +10,6 @@
   body { display: flex; flex-direction: column; align-items: center; padding: 14px 0; font-family: 'Hiragino Maru Gothic ProN','Rounded Mplus 1c','Meiryo',sans-serif; color: #355; }
   h1 { font-size: 20px; margin: 4px 0 10px; }
 
-  /* カードをえらぶ */
   .picker { width: var(--sheet); box-sizing: border-box; background: #fff; border: 2px solid #9cc; border-radius: 14px; padding: 10px; margin-bottom: 10px; }
   .picker input { width: 100%; box-sizing: border-box; font-size: 16px; padding: 8px 10px; border: 2px solid #9cc; border-radius: 10px; font-family: inherit; }
   .lbl { font-size: 12px; color: #678; margin: 8px 0 4px; }
@@ -26,11 +25,14 @@
   .sheet { position: relative; width: var(--sheet); height: calc(var(--sheet) * 100 / 148); background: #fff; box-shadow: 0 6px 20px rgba(0,0,0,0.2); overflow: hidden; }
   .card { position: absolute; }
   .card img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
-  .ov { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font-weight: 800; text-align: center; line-height: 1; }
+  .ov { position: absolute; transform: translate(-50%, -100%); white-space: pre; font-weight: 800; text-align: center; line-height: 1; }
   .mark { position: absolute; background: #b9b9b9; }
 
   .controls { margin-top: 14px; text-align: center; font-size: 14px; max-width: 460px; padding: 0 8px; }
-  .controls input { font-size: 16px; padding: 8px; margin: 4px; border: 2px solid #9cc; border-radius: 8px; width: 170px; text-align: center; font-family: inherit; }
+  .fld { display: inline-block; margin: 2px 4px; text-align: left; vertical-align: top; }
+  .fl { font-size: 11px; color: #678; margin-left: 2px; }
+  .controls input { font-size: 16px; padding: 8px; margin: 2px 0; border: 2px solid #9cc; border-radius: 8px; width: 170px; text-align: center; font-family: inherit; box-sizing: border-box; }
+  .controls input.short { width: 84px; }
   .controls button { font-size: 15px; font-weight: bold; padding: 10px 16px; margin: 6px; border: none; border-radius: 10px; background: #2b8ad8; color: #fff; font-family: inherit; }
   .note { font-size: 12px; color: #678; margin-top: 6px; line-height: 1.7; }
 
@@ -52,7 +54,6 @@
     #printArea img { display: block; width: 100mm; height: 148mm; }
   }
 </style>
-<!-- カードの いちらん（いつも 新しいものを 読む） -->
 <script>document.write('<script src="cards.js?t=' + Date.now() + '"><\/script>');</script>
 </head>
 <body>
@@ -82,11 +83,8 @@
 <div id="printArea"><img id="printImg" alt=""></div>
 
 <div class="controls">
-  <div>
-    <input id="inName" placeholder="なまえ（空欄なら手書き）" maxlength="10">
-    <input id="inDate" placeholder="ひづけ（空欄なら手書き）" maxlength="14">
-    <div><button id="btnToday">きょうの日付を入れる</button></div>
-  </div>
+  <div id="fieldBox"></div>
+  <div><button id="btnToday">きょうの日付を入れる</button></div>
   <div><button id="btnShot">🖼 画像として見る（長押しで保存）</button></div>
   <div id="shotBox"><img id="shotImg" alt=""><div class="note">↑ この画像を <b>長押し</b> → 「共有」→ 「プリント」</div></div>
 
@@ -94,7 +92,7 @@
     <div class="steps-title">🖨 印刷のしかた</div>
     <ol>
       <li>カードを えらぶ（上の あいうえお から）</li>
-      <li>なまえ・ひづけを いれる<br><span class="sub">（空欄なら 手書き用の 線のまま）</span></li>
+      <li>入力欄に なまえ・ひづけなどを いれる<br><span class="sub">（空欄なら 手書き用の 線のまま）</span></li>
       <li>「<b>画像として見る（長押しで保存）</b>」を おす</li>
       <li>でてきた 画像を <b>長押し</b> → 「<b>共有</b>」→「<b>プリント</b>」</li>
       <li>用紙は「<b>ハガキ</b>」、向きは「たて」で 印刷</li>
@@ -119,8 +117,8 @@
 <script>
 /* =========================================================
    カードの きまり（ふつうは さわらない）
-   名前・日付の線の位置は、カードの高さを 1 としたときの割合。
-   ちがう位置のカードは、cards.js の その行に name: 0.70 のように書けば上書きできる
+   ふつうのカードは「なまえ」「ひづけ」の 2つ。
+   賞状など ちがう位置の カードは、cards.js の fields で きめる
    ========================================================= */
 var DEF = { cw: 56, ch: 83.6, name: 0.728, date: 0.819, nx: 0.571, nf: 0.060, no: 0.008, df: 0.040, dof: 0.006 };
 var CX_FRONT = 41, CX_BACK = 107, CY = 50, SW = 148, SH = 100;
@@ -129,6 +127,8 @@ var KANA_ROWS = [
   ["た", "たちつてとだぢづでどっ"], ["な", "なにぬねの"], ["は", "はひふへほばびぶべぼぱぴぷぺぽ"],
   ["ま", "まみむめも"], ["や", "やゆよゃゅょ"], ["ら", "らりるれろ"], ["わ", "わをんゎ"]
 ];
+var FONT = '"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif';
+var FONTK = '"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif';
 
 var cards = (typeof CARDS !== "undefined" ? CARDS : []).filter(function (c) { return c && c.id; }).map(function (c) {
   var t = {}; for (var k in DEF) t[k] = DEF[k]; for (var k2 in c) t[k2] = c[k2];
@@ -148,11 +148,9 @@ function rowOf(y) {
 }
 function cmp(a, b) { return hira(a).localeCompare(hira(b), "ja"); }
 function volNum(v) { var n = parseFloat(String(v).replace(/[０-９]/g, function (d) { return d.charCodeAt(0) - 0xFF10; })); return isNaN(n) ? 9999 : n; }
-/* 巻の並び：order があれば その数字、なければ 巻の数字 */
 function vkey(c) { return (c.order !== undefined && c.order !== null) ? Number(c.order) : volNum(c.vol); }
 function byId(id) { for (var i = 0; i < cards.length; i++) if (cards[i].id === id) return cards[i]; return null; }
 
-/* タイトル（シリーズ）ごとに まとめる */
 function groups(list) {
   var m = {}, out = [];
   list.forEach(function (c) { if (!m[c.title]) { m[c.title] = { title: c.title, yomi: c.yomi, items: [] }; out.push(m[c.title]); } m[c.title].items.push(c); });
@@ -163,7 +161,6 @@ function groups(list) {
 
 var cur = cards[0] || null, curRow = cur ? cur.row : "あ";
 
-/* さいきん つかった カード（この スマホの中だけに おぼえる） */
 function getRecent() { try { return JSON.parse(localStorage.getItem("kc_recent") || "[]").filter(byId); } catch (e) { return []; } }
 function addRecent(id) { try { var r = getRecent().filter(function (x) { return x !== id; }); r.unshift(id); localStorage.setItem("kc_recent", JSON.stringify(r.slice(0, 6))); } catch (e) {} }
 
@@ -220,16 +217,52 @@ function renderPicker() {
   } else vb.style.display = "none";
 }
 
-/* ---------- カードの 表示 ---------- */
-var nameEl = document.getElementById("inName"), dateEl = document.getElementById("inDate");
+/* ---------- 文字を 書く場所（fields） ---------- */
+var vals = {}, builtFor = null;
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
-function overlay(x, y, fsRatio, html, cwMm) {
-  var d = document.createElement("div");
+/* ふつうのカードは「なまえ」「ひづけ」の2つ。fields が あれば それを つかう */
+function fieldsOf(t) {
+  if (t.fields) return t.fields;
+  return [
+    { key: "name", ph: "なまえ（空欄なら手書き）", max: 10, x: t.nx, y: t.name - t.no, fs: t.nf, w: 0.46 },
+    { key: "date", ph: "ひづけ（空欄なら手書き）", max: 14, x: t.nx, y: t.date - t.dof, fs: t.df, w: 0.46 }
+  ];
+}
+/* 文字の大きさ と 字間。幅におさまるよう 小さくし、spread のときは 少ない文字を ひろげる */
+function layout(f, s) {
+  var ch = Array.from(s), n = ch.length, fs = Math.min(f.fs, f.w / Math.max(n, 1)), sp = 0;
+  if (f.spread && n > 1) sp = Math.max(0, Math.min((f.w - n * fs) / (n - 1), fs * 0.9));
+  return { chars: ch, fs: fs, sp: sp };
+}
+
+function buildInputs() {
+  builtFor = cur ? cur.id : null;
+  var box = document.getElementById("fieldBox"); box.innerHTML = "";
+  if (!cur) return;
+  var seen = {};
+  fieldsOf(cur).forEach(function (f) {
+    if (seen[f.key]) return; seen[f.key] = 1;
+    var w = document.createElement("div"); w.className = "fld";
+    var l = document.createElement("div"); l.className = "fl"; l.textContent = f.ph || f.key;
+    var i = document.createElement("input"); i.value = vals[f.key] || ""; i.maxLength = f.max || 14;
+    if (f.short) i.className = "short";
+    if (f.max && f.max <= 4) i.setAttribute("inputmode", "numeric");
+    i.addEventListener("input", function () { vals[f.key] = i.value; render(); });
+    w.appendChild(l); w.appendChild(i); box.appendChild(w);
+  });
+}
+
+function overlay(f, s, cwMm, color) {
+  var L = layout(f, s), d = document.createElement("div");
   d.className = "ov";
-  d.style.left = (x * 100) + "%"; d.style.top = (y * 100) + "%";
-  d.style.fontSize = "calc(var(--sheet) * " + (cwMm / SW) + " * " + fsRatio + ")";
-  d.style.color = "#2b3a6a"; d.innerHTML = html;
+  d.style.left = (f.x * 100) + "%"; d.style.top = (f.y * 100) + "%";
+  d.style.fontSize = "calc(var(--sheet) * " + (cwMm / SW) + " * " + L.fs + ")";
+  d.style.color = color; d.style.fontWeight = f.fw || 800;
+  if (f.kaku) d.style.fontFamily = FONTK;
+  d.innerHTML = L.chars.map(function (c, i) {
+    return '<span style="display:inline-block;' + (i < L.chars.length - 1 && L.sp ? "margin-right:" + (L.sp / L.fs) + "em" : "") + '">' + esc(c) + "</span>";
+  }).join("");
   return d;
 }
 function addMarks(sheet, t) {
@@ -253,37 +286,53 @@ function placeCard(el, cx, t) {
   el.style.width = (t.cw / SW * 100) + "%"; el.style.height = (t.ch / SH * 100) + "%";
 }
 
+/* うら画像が ないカードは、うらを 空白に する */
+var imgF = document.getElementById("imgF"), imgB = document.getElementById("imgB");
+imgB.onerror = function () { this.dataset.miss = "1"; this.style.visibility = "hidden"; };
+imgB.onload = function () { this.dataset.miss = ""; this.style.visibility = "visible"; };
+function setSrc(img, v) { if (img.getAttribute("src") !== v) { img.dataset.miss = ""; img.style.visibility = "visible"; img.src = v; } }
+
 function render() {
   renderPicker();
   var t = cur;
   document.getElementById("curLabel").textContent = t ? "📗 " + t.label : "カードが まだ ありません（cards.js を 見てください）";
   if (!t) return;
-  var imgF = document.getElementById("imgF"), imgB = document.getElementById("imgB");
-  var vf = "card_" + t.id + "_front.png?v=" + IMG_VER, vb = "card_" + t.id + "_back.png?v=" + IMG_VER;
-  if (imgF.getAttribute("src") !== vf) imgF.src = vf;
-  if (imgB.getAttribute("src") !== vb) imgB.src = vb;
+  if (builtFor !== t.id) buildInputs();
+  setSrc(imgF, "card_" + t.id + "_front.png?v=" + IMG_VER);
+  setSrc(imgB, "card_" + t.id + "_back.png?v=" + IMG_VER);
 
   var cardF = document.getElementById("cardF"), cardB = document.getElementById("cardB");
   placeCard(cardF, CX_FRONT, t); placeCard(cardB, CX_BACK, t);
   addMarks(document.getElementById("sheet"), t);
   cardF.querySelectorAll(".ov").forEach(function (o) { o.remove(); });
-
-  var name = nameEl.value, date = dateEl.value;
-  if (name) cardF.appendChild(overlay(t.nx, t.name - t.no, Math.min(t.nf, 0.46 / Math.max(name.length, 1)), esc(name), t.cw));
-  if (date) cardF.appendChild(overlay(t.nx, t.date - t.dof, Math.min(t.df, 0.46 / Math.max(date.length, 1)), esc(date), t.cw));
+  fieldsOf(t).forEach(function (f) {
+    var s = vals[f.key]; if (s) cardF.appendChild(overlay(f, s, t.cw, t.color || "#2b3a6a"));
+  });
   document.getElementById("shotBox").style.display = "none";
 }
 
 function todayStr() { var d = new Date(); return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日"; }
-nameEl.addEventListener("input", render);
-dateEl.addEventListener("input", render);
 document.getElementById("inSearch").addEventListener("input", renderPicker);
-document.getElementById("btnToday").addEventListener("click", function () { dateEl.value = todayStr(); render(); });
+document.getElementById("btnToday").addEventListener("click", function () {
+  var d = new Date();
+  vals.date = todayStr(); vals.dy = String(d.getFullYear()); vals.dm = String(d.getMonth() + 1); vals.dd = String(d.getDate());
+  buildInputs(); render();
+});
 
 /* =========================================================
    ハガキ1枚ぶんの画像を作る（たて向き 100×148mm、300dpi）
    ========================================================= */
 function getP() { var v = parseFloat(document.getElementById("inScale").value); if (isNaN(v) || v < 50) v = 100; return v / 100; }
+
+function drawField(ctx, f, s, x0, y0, cw, ch, color) {
+  var L = layout(f, s), px = L.fs * cw;
+  ctx.font = (f.fw || 800) + " " + px + "px " + (f.kaku ? FONTK : FONT);
+  ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.fillStyle = color;
+  var ws = L.chars.map(function (c) { return ctx.measureText(c).width; });
+  var tot = ws.reduce(function (a, b) { return a + b; }, 0) + L.sp * cw * (L.chars.length - 1);
+  var x = x0 + f.x * cw - tot / 2, y = y0 + f.y * ch;
+  L.chars.forEach(function (c, i) { ctx.fillText(c, x, y); x += ws[i] + L.sp * cw; });
+}
 
 function buildHagaki() {
   var P = getP(), pxmm = 300 / 25.4;
@@ -293,24 +342,20 @@ function buildHagaki() {
   ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
   var t = cur, cw = t.cw, ch = t.ch;
   ctx.save(); ctx.translate(100 * pxmm, 0); ctx.rotate(Math.PI / 2); ctx.scale(pxmm, pxmm);
-  var FONT = '"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif';
-  [{ img: document.getElementById("imgF"), cx: CX_FRONT, front: true }, { img: document.getElementById("imgB"), cx: CX_BACK, front: false }].forEach(function (c) {
+  [{ img: imgF, cx: CX_FRONT, front: true }, { img: imgB, cx: CX_BACK, front: false }].forEach(function (c) {
     var x0 = c.cx - cw / 2, y0 = 50 - ch / 2;
     ctx.save();
     ctx.translate(c.cx, 50); ctx.scale(P, P); ctx.translate(-c.cx, -50);
-    ctx.drawImage(c.img, x0, y0, cw, ch);
+    if (c.img.dataset.miss !== "1") ctx.drawImage(c.img, x0, y0, cw, ch);
     var L = 1.5, G = 1.0, T = 0.2;
     ctx.fillStyle = "#b9b9b9";
     [[x0, y0, -1, -1], [x0 + cw, y0, 1, -1], [x0, y0 + ch, -1, 1], [x0 + cw, y0 + ch, 1, 1]].forEach(function (p) {
       var hx = p[2] < 0 ? p[0] - G - L : p[0] + G, vy = p[3] < 0 ? p[1] - G - L : p[1] + G;
       ctx.fillRect(hx, p[1] - T / 2, L, T); ctx.fillRect(p[0] - T / 2, vy, T, L);
     });
-    if (c.front) {
-      ctx.textAlign = "center"; ctx.textBaseline = "bottom"; ctx.fillStyle = "#2b3a6a";
-      var name = nameEl.value, date = dateEl.value;
-      if (name) { ctx.font = "800 " + (Math.min(t.nf, 0.46 / Math.max(name.length, 1)) * cw) + "px " + FONT; ctx.fillText(name, x0 + t.nx * cw, y0 + (t.name - t.no) * ch); }
-      if (date) { ctx.font = "800 " + (Math.min(t.df, 0.46 / Math.max(date.length, 1)) * cw) + "px " + FONT; ctx.fillText(date, x0 + t.nx * cw, y0 + (t.date - t.dof) * ch); }
-    }
+    if (c.front) fieldsOf(t).forEach(function (f) {
+      var s = vals[f.key]; if (s) drawField(ctx, f, s, x0, y0, cw, ch, t.color || "#2b3a6a");
+    });
     ctx.restore();
   });
   ctx.restore();
@@ -319,8 +364,8 @@ function buildHagaki() {
 
 document.getElementById("btnShot").addEventListener("click", function () {
   if (!cur) return;
-  var f = document.getElementById("imgF"), b = document.getElementById("imgB");
-  if (!(f.complete && f.naturalWidth > 0 && b.complete && b.naturalWidth > 0)) { alert("カードの画像が 読みこめていません。少し待ってから、もう一度 押してください。\n（ずっと出ないときは、同じ場所に 画像が あるか 見てください）"); return; }
+  var fo = imgF.complete && imgF.naturalWidth > 0, bo = (imgB.complete && imgB.naturalWidth > 0) || imgB.dataset.miss === "1";
+  if (!(fo && bo)) { alert("カードの画像が 読みこめていません。少し待ってから、もう一度 押してください。\n（ずっと出ないときは、同じ場所に 画像が あるか 見てください）"); return; }
   var url;
   try { url = buildHagaki(); } catch (e) { alert("画像を作れませんでした。ページを開き直してください。"); return; }
   document.getElementById("shotImg").src = url;
@@ -333,8 +378,12 @@ try {
   var q = new URLSearchParams(location.search), qt = q.get("type"), qn = q.get("name"), qd = q.get("date");
   if (qt && byId(qt)) { cur = byId(qt); curRow = cur.row; }
   else if (getRecent().length) { cur = byId(getRecent()[0]); curRow = cur.row; }
-  if (qn) nameEl.value = qn;
-  if (qd) { var dm = qd.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/); dateEl.value = dm ? (+dm[1]) + "年" + (+dm[2]) + "月" + (+dm[3]) + "日" : qd; }
+  if (qn) vals.name = qn;
+  if (qd) {
+    var mm = qd.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    vals.date = mm ? (+mm[1]) + "年" + (+mm[2]) + "月" + (+mm[3]) + "日" : qd;
+    if (mm) { vals.dy = String(+mm[1]); vals.dm = String(+mm[2]); vals.dd = String(+mm[3]); }
+  }
 } catch (e) {}
 render();
 </script>
