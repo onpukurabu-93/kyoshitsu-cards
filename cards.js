@@ -12,13 +12,38 @@
    ■ 巻のないもの（単独の冊子・発表会・認定テストなど）… vol を書かない
      { id: "happyokai", title: "発表会 参加", yomi: "はっぴょうかい さんか" },
 
+   ■ 名前・日付の位置が ちがう カード（賞状など）… fields を書く
+     fields の 1つが「入力欄 1つ ＋ 文字を書く場所」。同じ key の欄は 同じ入力を つかいます
+       key    … 入力欄の なまえ（同じ key は 1つの入力で 全部に入る）
+       ph     … 入力欄の 見出し     max … 入力できる 文字数    short:true … 小さい入力欄
+       x, y   … 場所（カードの 幅・高さを 1 とした 割合。x は 文字の まんなか、y は 文字の 下）
+       fs     … 文字の 大きさ（カードの幅を 1 とした 割合）
+       w      … 文字を 入れて よい 幅（長いときは この幅に 小さくなる）
+       spread:true … 文字が 少ないとき、幅いっぱいに ひろげる（リボン用）
+       fw … 太さ   kaku:true … かどの ある ゴシック体
+     color: 文字の いろ
+
    ・id … 画像の名前（英数字と _ だけ）。card_【id】_front.png になる
+   ・うら画像が まだ ないカードは、うらを 空白で 印刷します
    ・yomi … ひらがなの よみ。50音順の 並びと「さがす」に使う
    ・行のおわりの「,」を わすれずに
    ========================================================= */
 
 /* 画像を入れかえたら、この数字（日づけ）を かえる。古い画像が のこるのを ふせぐ */
-var IMG_VER = "20261118b";
+var IMG_VER = "20261207";
+
+/* 賞状・継続賞で つかう、日付（年・月・日）の 場所 */
+var F_DATE = [
+  { key: "dy", ph: "日付：年（例 2026）", max: 4, short: true, x: 0.535, y: 0.745, fs: 0.04, w: 0.16 },
+  { key: "dm", ph: "月",                  max: 2, short: true, x: 0.659, y: 0.745, fs: 0.04, w: 0.08 },
+  { key: "dd", ph: "日",                  max: 2, short: true, x: 0.767, y: 0.745, fs: 0.04, w: 0.08 }
+];
+/* 継続賞の「○年○月入会」「なまえ（さま）」 */
+var F_KEIZOKU = [
+  { key: "ny", ph: "入会：年（例 2023）", max: 4, short: true, x: 0.321, y: 0.330, fs: 0.04, w: 0.16 },
+  { key: "nm", ph: "月",                  max: 2, short: true, x: 0.458, y: 0.330, fs: 0.04, w: 0.08 },
+  { key: "name", ph: "なまえ", max: 10, x: 0.470, y: 0.390, fs: 0.07, w: 0.46 }
+];
 
 var CARDS = [
   /* バーナム ピアノ教本 */
@@ -51,6 +76,23 @@ var CARDS = [
   { id: "solfege_youji",  title: "ソルフェージュドリル", yomi: "そるふぇーじゅどりる", vol: "幼児版",   order: 0 },
   { id: "solfege_intro1", title: "ソルフェージュドリル", yomi: "そるふぇーじゅどりる", vol: "導入編 1", order: 1 },
   { id: "solfege_intro2", title: "ソルフェージュドリル", yomi: "そるふぇーじゅどりる", vol: "導入編 2", order: 2 },
+
+  /* 継続賞（1年だけ 文章が ちがう。2年〜5年は 数字を 入れかえて つかう） */
+  { id: "keizoku_1", title: "継続賞", yomi: "けいぞくしょう", vol: "1年", order: 1, color: "#333333",
+    fields: F_KEIZOKU.concat(F_DATE) },
+  { id: "keizoku_n", title: "継続賞", yomi: "けいぞくしょう", vol: "2年〜5年", order: 2, color: "#333333",
+    fields: [
+      { key: "num", ph: "何年（2〜5）", max: 2, short: true, x: 0.3056, y: 0.233, fs: 0.107, w: 0.11, fw: 700, kaku: true },
+      { key: "num", x: 0.407, y: 0.475, fs: 0.042, w: 0.08, fw: 600, kaku: true }
+    ].concat(F_KEIZOKU, F_DATE) },
+
+  /* ふよみ イベント賞状 */
+  { id: "fuyomi_event", title: "ふよみ イベント賞状", yomi: "ふよみ いべんとしょうじょう", color: "#5b4636",
+    fields: [
+      { key: "shou", ph: "リボンの文字（例：がんばり賞）", max: 12, x: 0.500, y: 0.205, fs: 0.082, w: 0.46, spread: true },
+      { key: "name", ph: "なまえ", max: 10, x: 0.412, y: 0.370, fs: 0.07, w: 0.40 },
+      { key: "year", ph: "何年（例 2026）", max: 4, short: true, x: 0.574, y: 0.460, fs: 0.05, w: 0.20 }
+    ].concat(F_DATE) },
 
   /* 巻のないもの */
   { id: "tanki_beyer", title: "短期修了バイエル教本", yomi: "たんきしゅうりょう ばいえるきょうほん" },
