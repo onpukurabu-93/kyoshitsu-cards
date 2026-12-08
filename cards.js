@@ -21,6 +21,7 @@
        w      … 文字を 入れて よい 幅（長いときは この幅に 小さくなる）
        spread:true … 文字が 少ないとき、幅いっぱいに ひろげる（リボン用）
        fw … 太さ   kaku:true … かどの ある ゴシック体
+       al:"r" … x を 文字の 右はしに する（数字を 「年」の すぐ左に そろえるとき）
      color: 文字の いろ
 
    ・id … 画像の名前（英数字と _ だけ）。card_【id】_front.png になる
@@ -34,15 +35,15 @@ var IMG_VER = "20261207c";
 
 /* 賞状・継続賞で つかう、日付（年・月・日）の 場所 */
 var F_DATE = [
-  { key: "dy", ph: "日付：年（例 2026）", max: 4, short: true, x: 0.535, y: 0.745, fs: 0.04, w: 0.16 },
-  { key: "dm", ph: "月",                  max: 2, short: true, x: 0.659, y: 0.745, fs: 0.04, w: 0.08 },
-  { key: "dd", ph: "日",                  max: 2, short: true, x: 0.767, y: 0.745, fs: 0.04, w: 0.08 }
+  { key: "dy", ph: "日付：年（例 2026）", max: 4, short: true, al: "r", x: 0.578, y: 0.7485, fs: 0.04, w: 0.16 },
+  { key: "dm", ph: "月",                  max: 2, short: true, x: 0.659, y: 0.7485, fs: 0.04, w: 0.08 },
+  { key: "dd", ph: "日",                  max: 2, short: true, x: 0.767, y: 0.7485, fs: 0.04, w: 0.08 }
 ];
 /* 継続賞の「○年○月入会」「なまえ（さま）」 */
 var F_KEIZOKU = [
-  { key: "ny", ph: "入会：年（例 2023）", max: 4, short: true, x: 0.321, y: 0.330, fs: 0.04, w: 0.16 },
-  { key: "nm", ph: "月",                  max: 2, short: true, x: 0.458, y: 0.330, fs: 0.04, w: 0.08 },
-  { key: "name", ph: "なまえ", max: 10, x: 0.470, y: 0.390, fs: 0.07, w: 0.46 }
+  { key: "ny", ph: "入会：年（例 2023）", max: 4, short: true, al: "r", x: 0.365, y: 0.3275, fs: 0.04, w: 0.16 },
+  { key: "nm", ph: "月",                  max: 2, short: true, x: 0.458, y: 0.3275, fs: 0.04, w: 0.08 },
+  { key: "name", ph: "なまえ", max: 10, al: "r", x: 0.699, y: 0.390, fs: 0.07, w: 0.46 }
 ];
 
 var CARDS = [
@@ -82,19 +83,19 @@ var CARDS = [
     fields: F_KEIZOKU.concat(F_DATE) },
   { id: "keizoku_n", title: "継続賞", yomi: "けいぞくしょう", vol: "2年〜5年", order: 2, color: "#333333",
     fields: [
-      { key: "num", ph: "何年（2〜5）", max: 2, short: true, x: 0.3056, y: 0.233, fs: 0.107, w: 0.11, fw: 700, kaku: true },
-      { key: "num", x: 0.407, y: 0.475, fs: 0.042, w: 0.08, fw: 600, kaku: true }
+      { key: "num", ph: "何年（2〜5）", max: 2, short: true, al: "r", x: 0.332, y: 0.235, fs: 0.1005, w: 0.11, fw: 700, kaku: true },
+      { key: "num", x: 0.407, y: 0.479, fs: 0.042, w: 0.08, fw: 500, kaku: true }
     ].concat(F_KEIZOKU, F_DATE) },
 
   /* ふよみ イベント賞状（角丸カードサイズ版：背景が うすい水色） */
   { id: "fuyomi_event", title: "ふよみ イベント賞状", yomi: "ふよみ いべんとしょうじょう", color: "#5b4636",
     fields: [
       { key: "shou", ph: "リボンの文字（例：がんばり賞）", max: 12, x: 0.481, y: 0.212, fs: 0.082, w: 0.46, spread: true },
-      { key: "name", ph: "なまえ", max: 10, x: 0.407, y: 0.370, fs: 0.07, w: 0.40 },
-      { key: "year", ph: "何年（例 2026）", max: 4, short: true, x: 0.554, y: 0.460, fs: 0.05, w: 0.20 },
-      { key: "dy", ph: "日付：年（例 2026）", max: 4, short: true, x: 0.516, y: 0.742, fs: 0.04, w: 0.16 },
-      { key: "dm", ph: "月",                  max: 2, short: true, x: 0.640, y: 0.742, fs: 0.04, w: 0.08 },
-      { key: "dd", ph: "日",                  max: 2, short: true, x: 0.746, y: 0.742, fs: 0.04, w: 0.08 }
+      { key: "name", ph: "なまえ", max: 10, al: "r", x: 0.599, y: 0.370, fs: 0.07, w: 0.40 },
+      { key: "year", ph: "何年（例 2026）", max: 4, short: true, x: 0.554, y: 0.4695, fs: 0.05, w: 0.20 },
+      { key: "dy", ph: "日付：年（例 2026）", max: 4, short: true, al: "r", x: 0.558, y: 0.7455, fs: 0.04, w: 0.16 },
+      { key: "dm", ph: "月",                  max: 2, short: true, x: 0.640, y: 0.7455, fs: 0.04, w: 0.08 },
+      { key: "dd", ph: "日",                  max: 2, short: true, x: 0.746, y: 0.7455, fs: 0.04, w: 0.08 }
     ] },
 
   /* 巻のないもの */
