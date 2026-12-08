@@ -259,6 +259,7 @@ function overlay(f, s, cwMm, color) {
   d.style.left = (f.x * 100) + "%"; d.style.top = (f.y * 100) + "%";
   d.style.fontSize = "calc(var(--sheet) * " + (cwMm / SW) + " * " + L.fs + ")";
   d.style.color = color; d.style.fontWeight = f.fw || 800;
+  if (f.al === "r") d.style.transform = "translate(-100%, -100%)";
   if (f.kaku) d.style.fontFamily = FONTK;
   d.innerHTML = L.chars.map(function (c, i) {
     return '<span style="display:inline-block;' + (i < L.chars.length - 1 && L.sp ? "margin-right:" + (L.sp / L.fs) + "em" : "") + '">' + esc(c) + "</span>";
@@ -330,7 +331,7 @@ function drawField(ctx, f, s, x0, y0, cw, ch, color) {
   ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.fillStyle = color;
   var ws = L.chars.map(function (c) { return ctx.measureText(c).width; });
   var tot = ws.reduce(function (a, b) { return a + b; }, 0) + L.sp * cw * (L.chars.length - 1);
-  var x = x0 + f.x * cw - tot / 2, y = y0 + f.y * ch;
+  var x = x0 + f.x * cw - (f.al === "r" ? tot : tot / 2), y = y0 + f.y * ch;
   L.chars.forEach(function (c, i) { ctx.fillText(c, x, y); x += ws[i] + L.sp * cw; });
 }
 
