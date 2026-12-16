@@ -27,7 +27,7 @@
    ■ A4の 台紙（名前・日付なし。画像を そのまま A4 に 印刷）… sheet:"a4" を書く
      cover … 表紙の 画像ファイル名（おもて面）
      inner … 中身の 画像ファイル名（うら面）
-     { id: "ayumi_in1", title: "カード台紙 1枚用", yomi: "かーどだいし 1まいよう",
+     { id: "ayumi_in1", title: "テキスト修了台紙 1枚用", yomi: "てきすとしゅうりょうだいし 1まいよう",
        sheet: "a4", cover: "card_ayumi_front.png", inner: "card_ayumi_in1.png" },
 
    ・id … 画像の名前（英数字と _ だけ）。card_【id】_front.png になる
@@ -84,13 +84,13 @@ var CARDS = [
   { id: "solfege_intro1", title: "ソルフェージュドリル", yomi: "そるふぇーじゅどりる", vol: "導入編 1", order: 1 },
   { id: "solfege_intro2", title: "ソルフェージュドリル", yomi: "そるふぇーじゅどりる", vol: "導入編 2", order: 2 },
 
-  /* 継続賞（1年だけ 文章が ちがう。2年〜5年は 数字を 入れかえて つかう） */
+  /* 継続賞（1年だけ 文章が ちがう。2年以上は 数字を 入れる。2けたまで（例 12） */
   { id: "keizoku_1", title: "継続賞", yomi: "けいぞくしょう", vol: "1年", order: 1, color: "#333333",
     fields: F_KEIZOKU.concat(F_DATE) },
-  { id: "keizoku_n", title: "継続賞", yomi: "けいぞくしょう", vol: "2年〜5年", order: 2, color: "#333333",
+  { id: "keizoku_n", title: "継続賞", yomi: "けいぞくしょう", vol: "2年以上", order: 2, color: "#333333",
     fields: [
-      { key: "num", ph: "何年（2〜5）", max: 2, short: true, al: "r", x: 0.332, y: 0.235, fs: 0.1005, w: 0.11, fw: 700, kaku: true },
-      { key: "num", x: 0.407, y: 0.479, fs: 0.042, w: 0.08, fw: 500, kaku: true }
+      { key: "num", ph: "何年（2〜99）", max: 2, short: true, al: "r", x: 0.332, y: 0.235, fs: 0.1005, w: 0.22, fw: 700, kaku: true },
+      { key: "num", al: "r", x: 0.419, y: 0.479, fs: 0.042, w: 0.10, fw: 500, kaku: true }
     ].concat(F_KEIZOKU, F_DATE) },
 
   /* ふよみ イベント賞状（角丸カードサイズ版：背景が うすい水色） */
@@ -107,9 +107,13 @@ var CARDS = [
   /* 巻のないもの */
   { id: "tanki_beyer", title: "短期修了バイエル教本", yomi: "たんきしゅうりょう ばいえるきょうほん" },
 
-  /* カード台紙（A4。名前・日付なし。表紙は 共通、中身は 1枚用／2枚用） */
-  { id: "ayumi_in1", title: "カード台紙 1枚用", yomi: "かーどだいし 1まいよう",
+  /* テキスト修了台紙（A4。名前・日付なし。表紙は 共通、中身は 1枚用／2枚用） */
+  { id: "ayumi_in1", title: "テキスト修了台紙 1枚用", yomi: "てきすとしゅうりょうだいし 1まいよう",
     sheet: "a4", cover: "card_ayumi_front.png", inner: "card_ayumi_in1.png" },
-  { id: "ayumi_in2", title: "カード台紙 2枚用", yomi: "かーどだいし 2まいよう",
+  { id: "ayumi_in2", title: "テキスト修了台紙 2枚用", yomi: "てきすとしゅうりょうだいし 2まいよう",
     sheet: "a4", cover: "card_ayumi_front.png", inner: "card_ayumi_in2.png" },
+
+  /* 継続賞カードの台紙（A4。表紙は 共通） */
+  { id: "ayumi_keizoku", title: "継続賞カード台紙", yomi: "けいぞくしょうかーどだいし",
+    sheet: "a4", cover: "card_ayumi_front.png", inner: "card_keizoku.png" },
 ];
