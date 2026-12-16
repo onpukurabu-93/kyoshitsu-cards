@@ -116,4 +116,10 @@ var CARDS = [
   /* 継続賞カードの台紙（A4。表紙は 共通） */
   { id: "ayumi_keizoku", title: "継続賞カード台紙", yomi: "けいぞくしょうかーどだいし",
     sheet: "a4", cover: "card_ayumi_front.png", inner: "card_keizoku.png" },
+
+  /* ふよみチャレンジ台紙（A4。表紙は 共通、中身は 1枚用／2枚用） */
+  { id: "fuyomi_in1", title: "ふよみチャレンジ台紙 1枚用", yomi: "ふよみちゃれんじだいし 1まいよう",
+    sheet: "a4", cover: "card_fuyomi_front.png", inner: "card_fuyomi_in1.png" },
+  { id: "fuyomi_in2", title: "ふよみチャレンジ台紙 2枚用", yomi: "ふよみちゃれんじだいし 2まいよう",
+    sheet: "a4", cover: "card_fuyomi_front.png", inner: "card_fuyomi_in2.png" },
 ];
