@@ -24,6 +24,12 @@
        al:"r" … x を 文字の 右はしに する（数字を 「年」の すぐ左に そろえるとき）
      color: 文字の いろ
 
+   ■ A4の 台紙（名前・日付なし。画像を そのまま A4 に 印刷）… sheet:"a4" を書く
+     cover … 表紙の 画像ファイル名（おもて面）
+     inner … 中身の 画像ファイル名（うら面）
+     { id: "ayumi_in1", title: "カード台紙 1枚用", yomi: "かーどだいし 1まいよう",
+       sheet: "a4", cover: "card_ayumi_front.png", inner: "card_ayumi_in1.png" },
+
    ・id … 画像の名前（英数字と _ だけ）。card_【id】_front.png になる
    ・うら画像が まだ ないカードは、うらを 空白で 印刷します
    ・yomi … ひらがなの よみ。50音順の 並びと「さがす」に使う
@@ -31,7 +37,7 @@
    ========================================================= */
 
 /* 画像を入れかえたら、この数字（日づけ）を かえる。古い画像が のこるのを ふせぐ */
-var IMG_VER = "20261207c";
+var IMG_VER = "20261216a";
 
 /* 賞状・継続賞で つかう、日付（年・月・日）の 場所 */
 var F_DATE = [
@@ -100,4 +106,10 @@ var CARDS = [
 
   /* 巻のないもの */
   { id: "tanki_beyer", title: "短期修了バイエル教本", yomi: "たんきしゅうりょう ばいえるきょうほん" },
+
+  /* カード台紙（A4。名前・日付なし。表紙は 共通、中身は 1枚用／2枚用） */
+  { id: "ayumi_in1", title: "カード台紙 1枚用", yomi: "かーどだいし 1まいよう",
+    sheet: "a4", cover: "card_ayumi_front.png", inner: "card_ayumi_in1.png" },
+  { id: "ayumi_in2", title: "カード台紙 2枚用", yomi: "かーどだいし 2まいよう",
+    sheet: "a4", cover: "card_ayumi_front.png", inner: "card_ayumi_in2.png" },
 ];
