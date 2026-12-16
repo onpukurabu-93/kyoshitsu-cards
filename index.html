@@ -28,6 +28,12 @@
   .ov { position: absolute; transform: translate(-50%, -100%); white-space: pre; font-weight: 800; text-align: center; line-height: 1; }
   .mark { position: absolute; background: #b9b9b9; }
 
+  /* A4 台紙の プレビュー（おもて面・うら面 を ならべて 見せる） */
+  .a4prev { display: none; width: var(--sheet); justify-content: center; gap: 14px; }
+  .a4prev figure { margin: 0; width: 46%; text-align: center; }
+  .a4prev img { display: block; width: 100%; aspect-ratio: 210 / 297; object-fit: contain; background: #fff; box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+  .a4prev figcaption { font-size: 13px; font-weight: bold; margin-top: 6px; }
+
   .controls { margin-top: 14px; text-align: center; font-size: 14px; max-width: 460px; padding: 0 8px; }
   .fld { display: inline-block; margin: 2px 4px; text-align: left; vertical-align: top; }
   .fl { font-size: 11px; color: #678; margin-left: 2px; }
@@ -46,6 +52,10 @@
   .adv summary { cursor: pointer; }
   #shotBox { margin-top: 10px; display: none; }
   #shotBox img { width: min(90vw, 360px); border: 1px solid #ccc; }
+  #a4Shot { margin-top: 10px; display: none; }
+  #a4Shot .pg { margin-bottom: 14px; }
+  #a4Shot .pgt { font-size: 14px; font-weight: bold; margin-bottom: 4px; }
+  #a4Shot img { width: min(90vw, 360px); border: 1px solid #ccc; background: #fff; }
 
   @media print {
     html, body { margin: 0; padding: 0; width: 100mm; height: 148mm; background: #fff; overflow: hidden; }
@@ -80,15 +90,24 @@
   <div class="card" id="cardB"><img id="imgB" alt=""></div>
 </div>
 
+<div class="a4prev" id="a4Prev">
+  <figure><img id="imgCover" alt=""><figcaption>おもて面（表紙）</figcaption></figure>
+  <figure><img id="imgInner" alt=""><figcaption>うら面（中身）</figcaption></figure>
+</div>
+
 <div id="printArea"><img id="printImg" alt=""></div>
 
 <div class="controls">
   <div id="fieldBox"></div>
-  <div><button id="btnToday">きょうの日付を入れる</button></div>
+  <div id="todayBox"><button id="btnToday">きょうの日付を入れる</button></div>
   <div><button id="btnShot">🖼 画像として見る（長押しで保存）</button></div>
   <div id="shotBox"><img id="shotImg" alt=""><div class="note">↑ この画像を <b>長押し</b> → 「共有」→ 「プリント」</div></div>
+  <div id="a4Shot">
+    <div class="pg"><div class="pgt">① おもて面（表紙）</div><img id="a4ShotC" alt=""><div class="note">↑ <b>長押し</b> → 「共有」→「プリント」</div></div>
+    <div class="pg"><div class="pgt">② うら面（中身）</div><img id="a4ShotI" alt=""><div class="note">↑ <b>長押し</b> → 「共有」→「プリント」</div></div>
+  </div>
 
-  <div class="steps">
+  <div class="steps" id="stepsCard">
     <div class="steps-title">🖨 印刷のしかた</div>
     <ol>
       <li>カードを えらぶ（上の あいうえお から）</li>
@@ -101,7 +120,19 @@
     <div class="sub">カードの 大きさは 幅56mm × 高さ83.6mm です。</div>
   </div>
 
-  <details class="adv">
+  <div class="steps" id="stepsA4" style="display:none">
+    <div class="steps-title">🖨 台紙（A4）の 印刷のしかた</div>
+    <ol>
+      <li>台紙を えらぶ（「カード台紙 1枚用」か「2枚用」）<br><span class="sub">（なまえ・ひづけは 入りません）</span></li>
+      <li>「<b>画像として見る（長押しで保存）</b>」を おす</li>
+      <li>画像が 2まい でます。<b>① おもて面（表紙）</b>を <b>長押し</b> → 「共有」→「プリント」</li>
+      <li>用紙は「<b>A4</b>」、向きは「たて」、<b>拡大・縮小なし（100％）</b>で 印刷</li>
+      <li>1まいの 紙の うらに <b>② うら面（中身）</b>を 同じように 印刷<br><span class="sub">（両面印刷が できるときは、2まいを つづけて 両面で 1まいに）</span></li>
+    </ol>
+    <div class="sub">うら面を 印刷するとき、紙の 向きに 気をつけて ください。</div>
+  </div>
+
+  <details class="adv" id="advBox">
     <summary>大きさが ちがうとき（ふだんは さわらない）</summary>
     <div style="margin-top:6px;">
       <input id="inScale" type="number" min="80" max="200" step="0.1" value="95" style="width:90px"> ％ （印刷の拡大率）
@@ -119,6 +150,7 @@
    カードの きまり（ふつうは さわらない）
    ふつうのカードは「なまえ」「ひづけ」の 2つ。
    賞状など ちがう位置の カードは、cards.js の fields で きめる
+   A4の台紙は、cards.js で sheet:"a4" と書く（cover・inner の画像を そのまま A4 に）
    ========================================================= */
 var DEF = { cw: 56, ch: 83.6, name: 0.728, date: 0.819, nx: 0.571, nf: 0.060, no: 0.008, df: 0.040, dof: 0.006 };
 var CX_FRONT = 41, CX_BACK = 107, CY = 50, SW = 148, SH = 100;
@@ -221,8 +253,9 @@ function renderPicker() {
 var vals = {}, builtFor = null;
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
-/* ふつうのカードは「なまえ」「ひづけ」の2つ。fields が あれば それを つかう */
+/* ふつうのカードは「なまえ」「ひづけ」の2つ。fields が あれば それを つかう。A4台紙は 入力なし */
 function fieldsOf(t) {
+  if (t.sheet) return [];
   if (t.fields) return t.fields;
   return [
     { key: "name", ph: "なまえ（空欄なら手書き）", max: 10, x: t.nx, y: t.name - t.no, fs: t.nf, w: 0.46 },
@@ -293,12 +326,29 @@ imgB.onerror = function () { this.dataset.miss = "1"; this.style.visibility = "h
 imgB.onload = function () { this.dataset.miss = ""; this.style.visibility = "visible"; };
 function setSrc(img, v) { if (img.getAttribute("src") !== v) { img.dataset.miss = ""; img.style.visibility = "visible"; img.src = v; } }
 
+/* A4 台紙の 画像（表紙・中身） */
+var imgCover = document.getElementById("imgCover"), imgInner = document.getElementById("imgInner");
+function isA4(t) { return !!(t && t.sheet === "a4"); }
+function show(id, on, disp) { document.getElementById(id).style.display = on ? (disp || "block") : "none"; }
+
 function render() {
   renderPicker();
   var t = cur;
   document.getElementById("curLabel").textContent = t ? "📗 " + t.label : "カードが まだ ありません（cards.js を 見てください）";
   if (!t) return;
   if (builtFor !== t.id) buildInputs();
+
+  var a4 = isA4(t);
+  show("sheet", !a4); show("a4Prev", a4, "flex");
+  show("todayBox", !a4); show("stepsCard", !a4); show("stepsA4", a4); show("advBox", !a4);
+  show("shotBox", false); show("a4Shot", false);
+
+  if (a4) {
+    setSrc(imgCover, (t.cover || "card_ayumi_front.png") + "?v=" + IMG_VER);
+    setSrc(imgInner, (t.inner || "card_ayumi_in1.png") + "?v=" + IMG_VER);
+    return;
+  }
+
   setSrc(imgF, "card_" + t.id + "_front.png?v=" + IMG_VER);
   setSrc(imgB, "card_" + t.id + "_back.png?v=" + IMG_VER);
 
@@ -309,7 +359,6 @@ function render() {
   fieldsOf(t).forEach(function (f) {
     var s = vals[f.key]; if (s) cardF.appendChild(overlay(f, s, t.cw, t.color || "#2b3a6a"));
   });
-  document.getElementById("shotBox").style.display = "none";
 }
 
 function todayStr() { var d = new Date(); return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日"; }
@@ -363,9 +412,42 @@ function buildHagaki() {
   return cv.toDataURL("image/png");
 }
 
+/* =========================================================
+   A4 台紙：画像を そのまま A4（たて 210×297mm、300dpi）の 白い紙に のせる
+   画像が A4 の比率なら 余白なし。ちがう比率のときは ゆがめず まんなかに おく
+   ========================================================= */
+function buildA4(img) {
+  var pxmm = 300 / 25.4, W = Math.round(210 * pxmm), H = Math.round(297 * pxmm);
+  var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  var ctx = cv.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+  var iw = img.naturalWidth, ih = img.naturalHeight, k = Math.min(W / iw, H / ih);
+  var dw = iw * k, dh = ih * k;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  return cv.toDataURL("image/png");
+}
+
+function loaded(img) { return img.complete && img.naturalWidth > 0; }
+
 document.getElementById("btnShot").addEventListener("click", function () {
   if (!cur) return;
-  var fo = imgF.complete && imgF.naturalWidth > 0, bo = (imgB.complete && imgB.naturalWidth > 0) || imgB.dataset.miss === "1";
+
+  if (isA4(cur)) {
+    if (!(loaded(imgCover) && loaded(imgInner))) {
+      alert("台紙の画像が 読みこめていません。少し待ってから、もう一度 押してください。\n（ずっと出ないときは、同じ場所に 画像が あるか 見てください）\n" + (cur.cover || "") + " / " + (cur.inner || ""));
+      return;
+    }
+    var uc, ui;
+    try { uc = buildA4(imgCover); ui = buildA4(imgInner); } catch (e) { alert("画像を作れませんでした。ページを開き直してください。"); return; }
+    document.getElementById("a4ShotC").src = uc;
+    document.getElementById("a4ShotI").src = ui;
+    show("a4Shot", true);
+    addRecent(cur.id); renderPicker();
+    return;
+  }
+
+  var fo = loaded(imgF), bo = loaded(imgB) || imgB.dataset.miss === "1";
   if (!(fo && bo)) { alert("カードの画像が 読みこめていません。少し待ってから、もう一度 押してください。\n（ずっと出ないときは、同じ場所に 画像が あるか 見てください）"); return; }
   var url;
   try { url = buildHagaki(); } catch (e) { alert("画像を作れませんでした。ページを開き直してください。"); return; }
